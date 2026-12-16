@@ -1,5 +1,5 @@
 #define MyAppName "CmdStartup"
-#define MyAppVersion "1.0"
+#define MyAppVersion "1.2"
 #define MyAppPublisher "RadSoft"
 #define CmdStartupFile "%USERPROFILE%\" + MyAppName + ".bat"
 
