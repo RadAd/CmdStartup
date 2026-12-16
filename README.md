@@ -7,7 +7,7 @@ Run a startup script whenever `cmd.exe` opens.
 [![Release](https://img.shields.io/github/v/release/RadAd/CmdStartup)](https://github.com/RadAd/CmdStartup/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/RadAd/CmdStartup/total)](https://github.com/RadAd/CmdStartup/releases/latest)
 [![commits-since](https://img.shields.io/github/commits-since/RadAd/CmdStartup/latest)](https://github.com/RadAd/CmdStartup/commits/main)
-[![Build](https://img.shields.io/appveyor/build/RadAd/CmdStartup?logo=appveyor)](https://ci.appveyor.com/project/RadAd/CmdStartup)
+[![Build](https://img.shields.io/github/actions/workflow/status/RadAd/CmdStartup/release.yml?logo=github)](https://github.com/RadAd/CmdStartup/actions/workflows/release.yml)
 
 Details
 -------

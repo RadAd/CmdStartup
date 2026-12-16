@@ -1,0 +1,55 @@
+name: Release
+
+# Pushing a version tag builds the installer and publishes it as a GitHub release.
+# Running it manually only builds the installer, to test it before tagging.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  INNO_URL: https://github.com/jrsoftware/issrc/releases/download/is-6_7_4/innosetup-6.7.4.exe
+  INNO_SHA256: a549929319f9120716677c685535ca4671e4b937b5fdc87e2585f32d8eb30e8c
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check tag matches MyAppVersion
+        if: github.ref_type == 'tag'
+        run: |
+          $match = Select-String -Path CmdStartup.iss -Pattern '^#define MyAppVersion "(.+)"'
+          $version = $match.Matches[0].Groups[1].Value
+          if ($env:GITHUB_REF_NAME -ne "v$version") {
+            throw "Tag $env:GITHUB_REF_NAME does not match MyAppVersion $version in CmdStartup.iss"
+          }
+
+      - name: Install Inno Setup
+        run: |
+          $setup = "$env:RUNNER_TEMP\innosetup.exe"
+          Invoke-WebRequest $env:INNO_URL -OutFile $setup
+          if ((Get-FileHash $setup -Algorithm SHA256).Hash -ne $env:INNO_SHA256) {
+            throw 'Inno Setup download does not match INNO_SHA256'
+          }
+          $install = Start-Process $setup -Wait -PassThru -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CURRENTUSER', '/PORTABLE=1', "/DIR=`"$env:RUNNER_TEMP\inno`""
+          if ($install.ExitCode -ne 0) { throw "Inno Setup install failed: $($install.ExitCode)" }
+
+      - name: Build installer
+        run: '& "$env:RUNNER_TEMP\inno\ISCC.exe" /OOutput CmdStartup.iss'
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: CmdStartupSetup
+          path: Output/CmdStartupSetup.exe
+          if-no-files-found: error
+
+      - name: Publish release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create $env:GITHUB_REF_NAME Output/CmdStartupSetup.exe --verify-tag --title $env:GITHUB_REF_NAME --generate-notes
