@@ -19,8 +19,9 @@ following registry key:
 
 This installer sets up that value to call your startup script.
 
-**Note:** Installing replaces any existing `Autorun` value in that key and uninstalling deletes it. If another
-program already uses it, add its command to your startup script.
+If another program already uses `Autorun`, setup shows you its command and asks before replacing it. To keep
+using it, add the command to your startup script. Uninstalling only removes the value if it still calls your
+startup script.
 
 Install
 -------
@@ -31,8 +32,18 @@ From command line:
 curl -L -O https://github.com/RadAd/CmdStartup/releases/latest/download/CmdStartupSetup.exe && start "" /Wait CmdStartupSetup.exe && del CmdStartupSetup.exe
 ```
 
-The startup script is `%USERPROFILE%\CmdStartup.bat` unless you choose another location during setup.
-An existing script is never overwritten, and it is kept when you uninstall.
+The default location of the startup script is:
+- `%USERPROFILE%\CmdStartup.bat` when installed for the current user
+- `%ProgramFiles%\RadSoft\CmdStartup\CmdStartup.bat` when installed for all users
+
+You can choose another location during setup. An existing script is never overwritten, and it is kept when you
+uninstall.
+
+To install silently for the current user, with an optional script location:
+```
+CmdStartupSetup.exe /VERYSILENT /SUPPRESSMSGBOXES /CURRENTUSER /SCRIPT="C:\Scripts\CmdStartup.bat"
+```
+A silent install stops without changing anything if another program already uses `Autorun`.
 
 Usage
 -----
